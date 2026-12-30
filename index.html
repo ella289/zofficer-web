@@ -1,0 +1,3023 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>קצין מיון - מערכת שיבוץ</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --primary: #0E4D5C;
+            --primary-dark: #0A3A45;
+            --primary-light: #E6F2F4;
+            --primary-border: #B8D5DB;
+            --bg: #EEF2F7;
+            --card: #FFFFFF;
+            --border: #E2E8F0;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --pill-green-bg: #DDF7EB;
+            --pill-green-txt: #0F8A5F;
+            --pill-blue-bg: #E0E9FF;
+            --pill-blue-txt: #002A99;
+            --pill-yellow-bg: #FEF3C7;
+            --pill-yellow-txt: #B45309;
+            --pill-red-bg: #FEE2E2;
+            --pill-red-txt: #DC2626;
+            --radius: 12px;
+            --shadow: 0 2px 8px rgba(14, 77, 92, 0.05);
+            --font-main: "Noto Sans Hebrew New", "Noto Sans Hebrew", "Segoe UI", Tahoma, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+        }
+
+        body {
+            background-color: #DDE3EC;
+            color: var(--text-main);
+            font-size: 13px;
+            font-weight: 400;
+            padding-bottom: 40px;
+        }
+
+        .monitor-19-frame {
+            max-width: 1280px;
+            margin: 0 auto;
+            background: var(--bg);
+            min-height: 100vh;
+            box-shadow: 0 0 32px rgba(15, 23, 42, 0.14);
+            position: relative;
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font-family: var(--font-main);
+        }
+
+        svg.ico {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* Tooltips */
+        [data-tip] {
+            position: relative;
+        }
+
+        [data-tip]::after {
+            content: attr(data-tip);
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%) translateY(3px);
+            background: #1E293B;
+            color: #FFFFFF;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 6px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.14s ease, transform 0.14s ease;
+            z-index: 95;
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+        }
+
+        [data-tip]:hover::after {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .tip-bottom[data-tip]::after {
+            bottom: auto;
+            top: calc(100% + 6px);
+            transform: translateX(-50%) translateY(-3px);
+        }
+
+        .tip-bottom[data-tip]:hover::after {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Top Navbar */
+        .topbar {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 24px;
+            height: 56px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 45;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+        }
+
+        .logo {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: -0.4px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link {
+            padding: 6px 13px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .search-box {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .search-box svg {
+            position: absolute;
+            right: 11px;
+            color: #94A3B8;
+            pointer-events: none;
+        }
+
+        .top-search {
+            background: #F1F4F9;
+            border: 1px solid transparent;
+            border-radius: 20px;
+            padding: 6px 32px 6px 12px;
+            font-size: 12.5px;
+            width: 210px;
+            color: var(--text-main);
+            outline: none;
+            transition: 0.15s;
+        }
+
+        .top-search:focus {
+            background: #fff;
+            border-color: var(--primary);
+        }
+
+        .search-results-dropdown {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: 0;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+            display: none;
+            z-index: 90;
+            overflow: hidden;
+        }
+
+        .search-results-dropdown.open {
+            display: block;
+        }
+
+        .search-res-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            border-bottom: 1px solid #F1F5F9;
+        }
+
+        .search-res-item:last-child {
+            border-bottom: none;
+        }
+
+        .search-res-item:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .search-res-item strong {
+            font-weight: 700;
+        }
+
+        .search-res-item span {
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .shahar-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding-right: 10px;
+            margin-right: 2px;
+            border-right: 1px solid var(--border);
+            color: #475569;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .shahar-logo-img {
+            height: 24px;
+            width: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 4px;
+        }
+
+        .nav-dropdown {
+            position: relative;
+        }
+
+        .nav-icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #F8FAFC;
+            color: var(--text-main);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .nav-icon-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+            border-color: var(--primary-border);
+        }
+
+        .nav-dropdown-menu {
+            position: absolute;
+            top: calc(100% + 8px);
+            left: 0;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.12);
+            min-width: 195px;
+            padding: 6px;
+            display: none;
+            z-index: 80;
+        }
+
+        .nav-dropdown.open .nav-dropdown-menu {
+            display: block;
+        }
+
+        .dropdown-item {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-align: right;
+        }
+
+        .dropdown-item:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        /* View / Edit Switch */
+        .switch-box {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        body.is-editing .switch-box {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .sw-lbl {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .sw-lbl.on {
+            color: var(--primary);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 34px;
+            height: 18px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #CBD5E1;
+            transition: .25s;
+            border-radius: 20px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 12px;
+            width: 12px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: var(--primary);
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(16px);
+        }
+
+        /* Sticky Hero Strip */
+        .hero-strip-sticky {
+            position: sticky;
+            top: 56px;
+            z-index: 35;
+            background: var(--primary-light);
+            border-bottom: 1px solid var(--primary-border);
+            padding: 10px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            box-shadow: 0 2px 10px rgba(14, 77, 92, 0.06);
+        }
+
+        .cand-identity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cand-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: #CFE5E9;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .cand-avatar svg {
+            width: 25px;
+            height: 25px;
+            fill: currentColor;
+        }
+
+        .cand-name {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        .cand-name small {
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        .cand-ids {
+            display: flex;
+            flex-direction: column;
+            gap: 1px;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 2px;
+            line-height: 1.25;
+        }
+
+        .cand-kpis {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-right: auto;
+            justify-content: flex-end;
+        }
+
+        .kpi-box {
+            text-align: left;
+        }
+
+        .kpi-lbl {
+            font-size: 10.5px;
+            color: #4A6A72;
+            margin-bottom: 1px;
+        }
+
+        .kpi-val {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.2;
+        }
+
+        .kpi-val small {
+            display: block;
+            font-size: 10px;
+            font-weight: 600;
+            color: #4A6A72;
+        }
+
+        /* Hero Details */
+        .hero-details-wrap {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 28px 14px 28px;
+        }
+
+        .hero-cols {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 16px;
+        }
+
+        .col-block.sep {
+            border-right: 1px solid var(--border);
+            padding-right: 16px;
+        }
+
+        .col-heading {
+            justify-content: space-between;
+            display: flex;
+            font-weight: 700;
+            color: #94A3B8;
+            margin-bottom: 5px;
+        }
+
+        .mini-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px 12px;
+        }
+
+        .mini-grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 5px 12px;
+        }
+
+        .f-lbl {
+            font-size: 10.5px;
+            color: #64748B;
+            margin-bottom: 1px;
+        }
+
+        .f-val {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .subtle-jump-link {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.9;
+        }
+
+        .subtle-jump-link:hover {
+            opacity: 1;
+            text-decoration: underline;
+        }
+
+        /* Indications Row */
+        .hero-ind-row {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #F1F5F9;
+        }
+
+        .ind-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+        }
+
+        .ind-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ind-card {
+            min-width: 132px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            cursor: default;
+            user-select: text;
+        }
+
+        .ind-card-top {
+            background: #F4F6FA;
+            color: var(--text-main);
+            font-size: 11.5px;
+            font-weight: 700;
+            text-align: center;
+            padding: 3px 9px;
+            line-height: 1.3;
+        }
+
+        .ind-card-bottom {
+            font-size: 10.5px;
+            font-weight: 600;
+            text-align: center;
+            padding: 2px 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            line-height: 1.3;
+            color: var(--text-main);
+        }
+
+        .ind-card-bottom.status-green {
+            background: var(--pill-green-bg);
+            color: var(--pill-green-txt);
+        }
+
+        .ind-card-bottom.status-purple {
+            background: #EDE9FE;
+            color: #6D28D9;
+        }
+
+        /* Quality (6x2) + Opinion */
+        .hero-quality-row {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #F1F5F9;
+            display: grid;
+            grid-template-columns: 2fr 3fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .quality-grid-6x2 {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px 10px;
+        }
+
+        .opinion-text {
+            font-size: 12.5px;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* Ma'a 3x6 grid */
+        .hero-maa-row {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #F1F5F9;
+        }
+
+        .maa-grid-6x3 {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 6px 14px;
+        }
+
+        .maa-cell {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 7px;
+        }
+
+        .maa-cell strong {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Main Container */
+        .container {
+            padding: 16px 28px 36px 28px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Messages & Guidelines Strip */
+        .notices-section {
+            margin-bottom: 20px;
+        }
+
+        .notices-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .notices-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .notices-rects-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .notice-col-title {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 6px;
+        }
+
+        .guidelines-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .messages-grid-2col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px 10px;
+        }
+
+        .notice-rect {
+            background: var(--card);
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            padding: 9px 12px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .notice-rect-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 5px;
+        }
+
+        .notice-rect-date {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .notice-meta-line {
+            display: flex;
+            gap: 8px;
+            font-size: 11.5px;
+            margin-bottom: 2px;
+        }
+
+        .notice-meta-lbl {
+            color: var(--text-muted);
+            min-width: 58px;
+            flex-shrink: 0;
+        }
+
+        /* Placement Data Section */
+        .placement-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .placement-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .card-side-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: #FFFFFF;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+            z-index: 5;
+            transition: 0.15s;
+        }
+
+        .card-side-arrow:hover:not(:disabled) {
+            background: var(--primary-light);
+            border-color: var(--primary-border);
+        }
+
+        .card-side-arrow:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .card-side-arrow.right {
+            right: -15px;
+        }
+
+        .card-side-arrow.left {
+            left: -15px;
+        }
+
+        .placement-main-grid {
+            display: grid;
+            grid-template-columns: 0.95fr 1.55fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .placement-right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .placement-left-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .placement-left-toolbar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .placement-3cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px 12px;
+            align-items: start;
+        }
+
+        .fg label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .fg label .req {
+            color: #DC2626;
+            margin-right: 2px;
+        }
+
+        .copy-inline-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .copy-icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 4px;
+        }
+
+        .copy-icon-btn:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .copy-icon-btn svg {
+            width: 11px;
+            height: 11px;
+        }
+
+        .fg input,
+        .fg select,
+        .fg textarea {
+            width: 100%;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 12.5px;
+            background: #fff;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        .fg textarea {
+            resize: none;
+        }
+
+        .fg input:disabled,
+        .fg select:disabled,
+        .fg textarea:disabled {
+            background: #F1F5F9;
+            color: #334155;
+        }
+
+        /* Fit status LEFT-ALIGNED below target field */
+        .fit-inline-wrap {
+            height: 16px;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .fit-text-only {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11.5px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: default;
+        }
+
+        .fit-text-only.ok {
+            color: var(--pill-green-txt);
+        }
+
+        .fit-text-only.warn {
+            color: var(--pill-yellow-txt);
+            cursor: help;
+        }
+
+        .fit-text-only.bad {
+            color: var(--pill-red-txt);
+            cursor: help;
+        }
+
+        .notes-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .placement-counter-below {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .radio-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            margin-top: 3px;
+        }
+
+        .radio-stack label {
+            display: inline-flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .radio-stack input[type="radio"] {
+            width: auto;
+            accent-color: var(--primary);
+        }
+
+        .placement-bottom-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid #F1F5F9;
+        }
+
+        .prev-placements-panel {
+            display: none;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--border);
+        }
+
+        .prev-placements-panel.open {
+            display: block;
+        }
+
+        /* Buttons */
+        .btn-blue {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 7px 16px;
+            border-radius: 20px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s ease;
+        }
+
+        .btn-blue:hover:not(:disabled) {
+            background: var(--primary-dark);
+        }
+
+        .btn-blue:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-soft {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s ease;
+        }
+
+        .btn-soft:hover:not(:disabled) {
+            background: #D1E7EC;
+        }
+
+        .btn-soft:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .btn-stay-trigger {
+            background: var(--primary);
+            color: #FFFFFF;
+            border: none;
+            padding: 6px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            box-shadow: 0 2px 6px rgba(14, 77, 92, 0.22);
+            transition: background 0.15s ease, transform 0.1s ease;
+            white-space: nowrap;
+        }
+
+        .btn-stay-trigger:hover {
+            background: var(--primary-dark);
+            transform: translateY(-1px);
+        }
+
+        /* Soldier Data Accordions */
+        .soldier-data-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .accordion-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .acc-card {
+            background: #FFFFFF;
+            border-radius: 8px;
+            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+            overflow: hidden;
+            border: 1px solid #E5E7EB;
+            transition: opacity 0.15s ease, border-color 0.15s ease;
+        }
+
+        .acc-card.dragging {
+            opacity: 0.45;
+            border-color: var(--primary);
+        }
+
+        .acc-card.drag-over {
+            border-top: 2px solid var(--primary);
+        }
+
+        .acc-header {
+            min-height: 54px;
+            display: flex;
+            align-items: stretch;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+            background: #FFFFFF;
+        }
+
+        .acc-header:hover {
+            background: #FAFBFD;
+        }
+
+        .acc-right-part {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 18px;
+            flex: 1;
+        }
+
+        .drag-handle {
+            color: #94A3B8;
+            cursor: grab;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .drag-handle:active {
+            cursor: grabbing;
+        }
+
+        .chevron {
+            transition: transform 0.2s;
+            color: #1E293B;
+            width: 16px;
+            height: 16px;
+        }
+
+        .acc-card.open .chevron {
+            transform: rotate(180deg);
+            color: #2563EB;
+        }
+
+        .acc-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #1E293B;
+        }
+
+        .acc-mid-update {
+            margin-right: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #2563EB;
+            padding-left: 16px;
+        }
+
+        .acc-left-badge {
+            width: 175px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: #F8FAFC;
+            border-right: 1px solid #E5E7EB;
+            font-size: 14px;
+            font-weight: 700;
+            color: #1E293B;
+            position: relative;
+        }
+
+        .acc-left-badge::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 6px;
+        }
+
+        .acc-left-badge.stripe-green::after {
+            background: #16A34A;
+        }
+
+        .acc-left-badge.stripe-teal::after {
+            background: #0D9488;
+        }
+
+        .acc-left-badge.stripe-blue::after {
+            background: #2563EB;
+        }
+
+        .acc-left-badge.stripe-purple::after {
+            background: #9333EA;
+        }
+
+        .badge-big-num {
+            font-size: 23px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .badge-big-num.green {
+            color: #16A34A;
+        }
+
+        .badge-big-num.teal {
+            color: #0D9488;
+        }
+
+        .badge-big-num.blue {
+            color: #2563EB;
+        }
+
+        .badge-big-num.purple {
+            color: #9333EA;
+        }
+
+        .acc-body {
+            display: none;
+            border-top: 1px solid #E5E7EB;
+            background: #FFFFFF;
+            position: relative;
+        }
+
+        .acc-card.open .acc-body {
+            display: block;
+        }
+
+        .acc-body-stripe::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            width: 5px;
+            background: #2563EB;
+        }
+
+        .acc-subbar {
+            background: #D9ECEE;
+            padding: 6px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #1E293B;
+        }
+
+        .acc-record-block {
+            padding: 10px 18px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .acc-record-block:last-child {
+            border-bottom: none;
+        }
+
+        .acc-record-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 26px;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .acc-record-meta span {
+            color: #1E293B;
+            font-weight: 700;
+        }
+
+        .acc-record-meta em {
+            font-style: normal;
+            color: #64748B;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        .acc-defects-grid-9 {
+            display: grid;
+            grid-template-columns: repeat(9, 1fr);
+            gap: 10px 8px;
+            font-size: 11px;
+        }
+
+        .defect-cell .d-lbl {
+            color: #1E293B;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .defect-cell .d-val {
+            color: #64748B;
+            font-weight: 600;
+        }
+
+        .acc-fields-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px 18px;
+            padding: 14px 18px;
+        }
+
+        .acc-table-pad {
+            padding: 12px 18px;
+        }
+
+        /* Clean Table */
+        .inner-table-wrap {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            background: #FFFFFF;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            text-align: right;
+        }
+
+        th {
+            background: #F4F6FA;
+            color: #64748B;
+            font-weight: 700;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+            font-size: 11.5px;
+        }
+
+        td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #F1F5F9;
+            color: var(--text-main);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: #F8FAFC;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            min-width: 68px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .sp-green {
+            background: var(--pill-green-bg);
+            color: var(--pill-green-txt);
+        }
+
+        .sp-blue {
+            background: var(--pill-blue-bg);
+            color: var(--pill-blue-txt);
+        }
+
+        .sp-yellow {
+            background: var(--pill-yellow-bg);
+            color: var(--pill-yellow-txt);
+        }
+
+        .sp-red {
+            background: var(--pill-red-bg);
+            color: var(--pill-red-txt);
+        }
+
+        /* Drawers & Centered Popup Modal */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.3);
+            backdrop-filter: blur(2px);
+            display: none;
+            z-index: 120;
+        }
+
+        .drawer-backdrop.open {
+            display: block;
+        }
+
+        .drawer-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 560px;
+            max-width: 94vw;
+            height: 100vh;
+            background: #FFFFFF;
+            box-shadow: 12px 0 36px rgba(15, 23, 42, 0.16);
+            display: flex;
+            flex-direction: column;
+            z-index: 130;
+        }
+
+        .drawer-panel.wide {
+            width: 780px;
+        }
+
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.35);
+            backdrop-filter: blur(2px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 140;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-card {
+            background: #FFFFFF;
+            border-radius: 14px;
+            width: 480px;
+            max-width: 95vw;
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
+            display: flex;
+            flex-direction: column;
+            overflow: visible;
+        }
+
+        .drawer-header {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .drawer-header h3 {
+            font-size: 17px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .drawer-tabs {
+            display: flex;
+            gap: 8px;
+            padding: 10px 22px 0 22px;
+            border-bottom: 1px solid var(--border);
+            background: #FAFBFD;
+        }
+
+        .drawer-tab {
+            padding: 8px 18px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            background: transparent;
+            border: none;
+            border-bottom: 2.5px solid transparent;
+            cursor: pointer;
+        }
+
+        .drawer-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 18px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .drawer-body.allow-overflow {
+            overflow: visible;
+        }
+
+        .drawer-footer {
+            padding: 12px 22px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #FAFBFD;
+            gap: 8px;
+            border-radius: 0 0 14px 14px;
+        }
+
+        .selected-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            border-radius: 20px;
+            padding: 3px 10px;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .chip button {
+            background: transparent;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-weight: 800;
+            font-size: 13px;
+            line-height: 1;
+        }
+
+        /* Multi-select searchable dropdown */
+        .ms-dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        .ms-trigger {
+            width: 100%;
+            min-height: 40px;
+            padding: 6px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--primary-border);
+            background: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .ms-trigger:hover,
+        .ms-dropdown.open .ms-trigger {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-light);
+        }
+
+        .ms-trigger-text {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+            flex: 1;
+            text-align: right;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ms-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            left: 0;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+            display: none;
+            flex-direction: column;
+            z-index: 160;
+            overflow: hidden;
+        }
+
+        .ms-dropdown.open .ms-menu {
+            display: flex;
+        }
+
+        .ms-search-wrap {
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border);
+            background: #FAFBFD;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .ms-search-wrap svg {
+            position: absolute;
+            right: 18px;
+            color: #94A3B8;
+            pointer-events: none;
+        }
+
+        .ms-search-input {
+            width: 100%;
+            padding: 6px 30px 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 12.5px;
+            outline: none;
+            background: #FFFFFF;
+        }
+
+        .ms-search-input:focus {
+            border-color: var(--primary);
+        }
+
+        .ms-options {
+            max-height: 220px;
+            overflow-y: auto;
+        }
+
+        /* Right-aligned clickable row: checkbox -> code -> text */
+        .ms-row {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            padding: 9px 14px;
+            border-bottom: 1px solid #F1F5F9;
+            cursor: pointer;
+            text-align: right;
+            user-select: none;
+        }
+
+        .ms-row:last-child {
+            border-bottom: none;
+        }
+
+        .ms-row:hover {
+            background: var(--primary-light);
+        }
+
+        .ms-row input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .ms-code {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--primary);
+            min-width: 24px;
+            flex-shrink: 0;
+        }
+
+        .ms-name {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: var(--text-main);
+            flex: 1;
+        }
+
+        .fit-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 14px;
+            border-bottom: 1px solid #F1F5F9;
+            gap: 10px;
+        }
+
+        .fit-row:last-child {
+            border-bottom: none;
+        }
+
+        .fit-row:hover {
+            background: #F8FAFC;
+        }
+
+        .fit-check-lbl {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 12.5px;
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .fit-check-lbl input {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--primary);
+        }
+
+        .fit-code {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 700;
+            min-width: 44px;
+            text-align: left;
+        }
+
+        .fit-section-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .modal-close-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: #64748B;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close-icon:hover {
+            background: #F1F5F9;
+            color: var(--text-main);
+        }
+
+        /* Toast */
+        .toast-bar {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            padding: 9px 18px;
+            border-radius: 24px;
+            font-size: 12.5px;
+            font-weight: 700;
+            box-shadow: 0 8px 24px rgba(14, 77, 92, 0.14);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        .toast-bar.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="monitor-19-frame">
+        <!-- Top Navbar -->
+        <header class="topbar">
+            <div class="topbar-right">
+                <div class="logo">קצין מיון</div>
+                <nav class="nav-links">
+                    <span class="nav-link" onclick="showToast('מעבר למסך דירקטיבות')">דירקטיבות</span>
+                </nav>
+            </div>
+            <div class="topbar-left">
+                <div class="search-box">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="m21 21-4.3-4.3" />
+                    </svg>
+                    <input type="text" class="top-search" id="globalSoldierSearch"
+                        placeholder="חיפוש חייל (שם / מ.א / ת.ז)" oninput="onSoldierSearch()"
+                        onfocus="onSoldierSearch()" />
+                    <div class="search-results-dropdown" id="searchResultsDropdown"></div>
+                </div>
+
+                <div class="switch-box tip-bottom" data-tip="Ctrl + F1">
+                    <span class="sw-lbl on" id="lblView" onclick="setEditMode(false)">צפייה</span>
+                    <label class="switch">
+                        <input type="checkbox" id="modeSwitch" onchange="setEditMode(this.checked)" />
+                        <span class="slider"></span>
+                    </label>
+                    <span class="sw-lbl" id="lblEdit" onclick="setEditMode(true)">עריכה</span>
+                </div>
+
+                <button type="button" class="nav-icon-btn tip-bottom" onclick="window.print()" data-tip="הדפסה">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <polyline points="6 9 6 2 18 2 18 9" />
+                        <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2" />
+                        <rect x="6" y="14" width="12" height="8" />
+                    </svg>
+                </button>
+
+                <div class="nav-dropdown" id="linksDropdown">
+                    <button type="button" class="nav-icon-btn tip-bottom" onclick="toggleLinksDropdown(event)"
+                        data-tip="קישורים">
+                        <svg class="ico" viewBox="0 0 24 24">
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                        </svg>
+                    </button>
+                    <div class="nav-dropdown-menu">
+                        <button type="button" class="dropdown-item"
+                            onclick="showToast('פתיחת מדריך קיצורי מקלדת'); closeLinksDropdown();">מדריך קיצורי
+                            מקלדת</button>
+                        <button type="button" class="dropdown-item"
+                            onclick="showToast('פתיחת תיק מסמכים'); closeLinksDropdown();">תיק מסמכים</button>
+                        <button type="button" class="dropdown-item"
+                            onclick="showToast('פתיחת עמוד מלש״ב'); closeLinksDropdown();">עמוד מלש״ב</button>
+                        <button type="button" class="dropdown-item"
+                            onclick="showToast('פתיחת ארכוב קבצים'); closeLinksDropdown();">ארכוב קבצים</button>
+                    </div>
+                </div>
+
+                <div class="shahar-badge">
+                    <img src="ShacharLogo.png" alt="יחידת שחר" class="shahar-logo-img" />
+                    <span>פותח ביחידת שחר</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sticky Candidate Header Strip -->
+        <div class="hero-strip-sticky">
+            <div class="cand-identity">
+                <div class="cand-avatar">
+                    <svg viewBox="0 0 24 24">
+                        <path
+                            d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="cand-name" id="h_name">אלה דלל <small>(סמ״ר)</small></div>
+                    <div class="cand-ids">
+                        <span id="h_ma">מ.א &nbsp;9209563</span>
+                        <span id="h_tz">ת.ז &nbsp;214848376</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cand-kpis" id="h_kpis"></div>
+        </div>
+
+        <!-- Personal Details, Indications, Quality (6x2) & Ma'a (3x6) -->
+        <section class="hero-details-wrap">
+            <div class="hero-cols">
+                <div class="col-block">
+                    <div class="col-heading">פרטים אישיים</div>
+                    <div class="mini-grid-4" id="h_personal"></div>
+                </div>
+                <div class="col-block sep">
+                    <div class="col-heading ">נתוני שירות
+                        <!-- Prominent Header Button for Stay Reasons (always visible) -->
+                        <button type="button" class="btn-soft" onclick="openStayModal()">
+                            <svg class="ico" style="width:13px; height:13px;" viewBox="0 0 24 24">
+                                <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            סיבות שהייה
+                        </button>
+                    </div>
+
+                    <div class="mini-grid-2" id="h_service"></div>
+                </div>
+            </div>
+
+            <!-- Indications -->
+            <div class="hero-ind-row">
+                <div class="ind-header-row">
+                    <div class="col-heading" style="margin-bottom:0;">אינדיקציות</div>
+                    <button type="button" class="subtle-jump-link" onclick="openDrawer('indicationsDrawer')">לכל
+                        האינדיקציות ←</button>
+                </div>
+                <div class="ind-chips" id="h_indications"></div>
+            </div>
+
+            <!-- Quality 6x2 + Opinion -->
+            <div class="hero-quality-row">
+                <div>
+                    <div class="col-heading">נתוני איכות</div>
+                    <div class="quality-grid-6x2" id="h_quality"></div>
+                </div>
+                <div class="col-block sep">
+                    <div class="col-heading">חוו״ד מאבחנת</div>
+                    <p class="opinion-text" id="h_opinion" style="color:var(--text-muted);"></p>
+                </div>
+            </div>
+
+            <!-- Ma'a 3x6 -->
+            <div class="hero-maa-row">
+                <div class="col-heading">מא״ה</div>
+                <div class="maa-grid-6x3" id="h_maa"></div>
+            </div>
+        </section>
+
+        <!-- Main Content -->
+        <div class="container">
+            <!-- Messages & Guidelines -->
+            <section class="notices-section">
+                <div class="notices-header-row">
+                    <div class="section-title">הודעות לקצין מיון</div>
+                    <div class="notices-actions">
+                        <button type="button" class="btn-soft" onclick="openDrawer('addGuidelineDrawer')">+
+                            הוסף</button>
+                        <button type="button" class="btn-blue" onclick="openDrawer('guidelinesDrawer')">לכל
+                            ההנחיות</button>
+                    </div>
+                </div>
+                <div class="notices-rects-grid">
+                    <div>
+                        <div class="notice-col-title">הנחיות</div>
+                        <div class="guidelines-row" id="guidelinesCardsRow"></div>
+                    </div>
+                    <div>
+                        <div class="notice-col-title">הודעות</div>
+                        <div class="messages-grid-2col" id="messagesGrid"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Placement Data Title -->
+            <div class="placement-section-header">
+                <div class="section-title">נתוני שיבוץ</div>
+            </div>
+
+            <!-- Placement Data Card -->
+            <div class="placement-card">
+                <button type="button" class="card-side-arrow right" id="btnPrevPlacement" onclick="stepPlacement(-1)"
+                    title="שיבוץ קודם">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <polyline points="9 18 15 12 9 6" />
+                    </svg>
+                </button>
+                <button type="button" class="card-side-arrow left" id="btnNextPlacement" onclick="stepPlacement(1)"
+                    title="שיבוץ הבא">
+                    <svg class="ico" viewBox="0 0 24 24">
+                        <polyline points="15 18 9 12 15 6" />
+                    </svg>
+                </button>
+
+                <div class="placement-main-grid">
+                    <!-- Right side in RTL: Interview text -->
+                    <div class="placement-right-col">
+                        <div class="fg">
+                            <label><span>מלל ריאיון</span></label>
+                            <textarea id="p_notes" rows="9" oninput="onNotesInput()" disabled></textarea>
+                            <div class="notes-meta-row">
+                                <span id="p_notes_count">0 / 6000</span>
+                                <span id="p_meta">תאריך: - | שעה: -</span>
+                            </div>
+                            <div class="placement-counter-below" id="placementCounter">רשומה 1 מתוך 1</div>
+                        </div>
+                    </div>
+
+                    <!-- Left side in RTL: Toolbar + 3-column dropdown form + Status -->
+                    <div class="placement-left-area">
+                        <div class="placement-left-toolbar">
+                            <button type="button" class="subtle-jump-link" onclick="openDrawer('fitDrawer')">הרץ התאמות
+                                נוספות ↻</button>
+                        </div>
+                        <div class="placement-3cols">
+                            <div class="fg">
+                                <label><span>סוג שיבוץ<span class="req">*</span></span></label>
+                                <select id="p_type" disabled></select>
+                            </div>
+                            <div class="fg">
+                                <label>
+                                    <span>מקצוע<span class="req">*</span></span>
+                                    <span class="copy-inline-group">
+                                        <button type="button" class="copy-icon-btn"
+                                            onclick="copyPart('p_prof', 'code', 'קוד מקצוע')">
+                                            <svg class="ico" viewBox="0 0 24 24">
+                                                <rect x="9" y="9" width="13" height="13" rx="2" />
+                                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                            </svg>קוד</button>
+                                        <button type="button" class="copy-icon-btn"
+                                            onclick="copyPart('p_prof', 'name', 'שם מקצוע')">
+                                            <svg class="ico" viewBox="0 0 24 24">
+                                                <rect x="9" y="9" width="13" height="13" rx="2" />
+                                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                            </svg>שם</button>
+                                    </span>
+                                </label>
+                                <select id="p_prof" disabled></select>
+                            </div>
+                            <div class="fg">
+                                <label>
+                                    <span>זיהוי יעד<span class="req">*</span></span>
+                                    <span class="copy-inline-group">
+                                        <button type="button" class="copy-icon-btn"
+                                            onclick="copyPart('p_target', 'code', 'קוד יעד')">
+                                            <svg class="ico" viewBox="0 0 24 24">
+                                                <rect x="9" y="9" width="13" height="13" rx="2" />
+                                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                            </svg>קוד</button>
+                                        <button type="button" class="copy-icon-btn"
+                                            onclick="copyPart('p_target', 'name', 'שם יעד')">
+                                            <svg class="ico" viewBox="0 0 24 24">
+                                                <rect x="9" y="9" width="13" height="13" rx="2" />
+                                                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                                            </svg>שם</button>
+                                    </span>
+                                </label>
+                                <select id="p_target" onchange="onTargetChange()" disabled></select>
+                                <div class="fit-inline-wrap" id="p_fit_indicator"></div>
+                            </div>
+
+                            <div class="fg">
+                                <label>סמכות</label>
+                                <select id="p_auth" disabled></select>
+                            </div>
+                            <div class="fg">
+                                <label>עונת הצבה</label>
+                                <select id="p_season" disabled></select>
+                            </div>
+                            <div class="fg">
+                                <label>תחנה</label>
+                                <input type="text" id="p_station" disabled />
+                            </div>
+
+                            <div class="fg">
+                                <label>רמת שכבנות</label>
+                                <select id="p_level" disabled></select>
+                            </div>
+                            <div class="fg">
+                                <label>ניבוי</label>
+                                <select id="p_pred" disabled></select>
+                            </div>
+                            <div class="fg">
+                                <label><span>סיבה<span class="req">*</span></span></label>
+                                <select id="p_reason" disabled></select>
+                            </div>
+
+                            <div class="fg" style="grid-column: span 2;">
+                                <label>סטטוס יעד<span class="req">*</span></label>
+                                <div class="radio-stack">
+                                    <label><input type="radio" name="targetStatus" value="מתוכנן" disabled />
+                                        מתוכנן</label>
+                                    <label><input type="radio" name="targetStatus" value="ממתין" disabled />
+                                        ממתין</label>
+                                    <label><input type="radio" name="targetStatus" value="מאושר" disabled />
+                                        מאושר</label>
+                                </div>
+                            </div>
+                            <div class="fg">
+                                <label><span>מראיין<span class="req">*</span></span></label>
+                                <input type="text" id="p_interviewer" disabled />
+                                <div id="p_interviewer_name"
+                                    style="font-size:11.5px; font-weight:700; color:var(--text-muted); margin-top:4px;">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="placement-bottom-bar">
+                    <button type="button" class="subtle-jump-link" onclick="togglePrevPlacements()">שיבוצים קודמים
+                        ▾</button>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-soft" id="btnResetPlacement"
+                            onclick="showToast('הנתונים אופסו')" disabled>איפוס</button>
+                        <button type="button" class="btn-blue" id="btnFinishInterview"
+                            onclick="showToast('הריאיון הסתיים ונשמר בהצלחה')" disabled>סיום ריאיון</button>
+                    </div>
+                </div>
+
+                <div class="prev-placements-panel" id="prevPlacementsPanel">
+                    <div class="inner-table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>תאריך</th>
+                                    <th>סוג שיבוץ</th>
+                                    <th>מקצוע</th>
+                                    <th>זיהוי יעד</th>
+                                    <th>סטטוס</th>
+                                    <th>מראיין</th>
+                                </tr>
+                            </thead>
+                            <tbody id="prevPlacementsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Soldier Data Accordions -->
+            <div class="soldier-data-toolbar">
+                <div class="section-title">נתוני חייל</div>
+                <button type="button" class="subtle-jump-link" onclick="resetTabOrder()">איפוס</button>
+            </div>
+            <div class="accordion-list" id="accordionList"></div>
+        </div>
+    </div>
+
+    <!-- Centered Popup Modal: הזנת סיבות שהייה -->
+    <div class="modal-backdrop" id="stayReasonsModal" onclick="closeStayModal()">
+        <div class="modal-card" onclick="event.stopPropagation()">
+            <div class="drawer-header">
+                <h3>הזנת סיבות שהייה</h3>
+                <button type="button" class="modal-close-icon" onclick="closeStayModal()">✕</button>
+            </div>
+            <div class="drawer-body allow-overflow">
+                <div class="fg">
+                    <label>סיבות שהייה</label>
+                    <div class="ms-dropdown" id="stayMsDropdown">
+                        <div class="ms-trigger" onclick="toggleStayDropdown(event)">
+                            <span class="ms-trigger-text">בחר סיבות שהייה...</span>
+                            <svg class="ico" style="color:var(--text-muted);" viewBox="0 0 24 24">
+                                <polyline points="6 9 12 15 18 9" />
+                            </svg>
+                        </div>
+                        <div class="ms-menu" onclick="event.stopPropagation()">
+                            <div class="ms-search-wrap">
+                                <svg class="ico" style="width:14px; height:14px;" viewBox="0 0 24 24">
+                                    <circle cx="11" cy="11" r="8" />
+                                    <path d="m21 21-4.3-4.3" />
+                                </svg>
+                                <input type="text" class="ms-search-input" id="stayDropdownSearch"
+                                    placeholder="חיפוש סיבת שהייה..." oninput="renderStayOptions()" />
+                            </div>
+                            <div class="ms-options" id="stayReasonsOptions"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="selected-chips" id="staySelectedChips"></div>
+            </div>
+            <div class="drawer-footer">
+                <button type="button" class="btn-soft" onclick="closeStayModal()">ביטול</button>
+                <div style="display:flex; gap:8px;">
+                    <button type="button" class="btn-soft" onclick="appendStayReasonsToNotes()">הוספה לראיון</button>
+                    <button type="button" class="btn-blue" onclick="saveStayReasonsToDB()">שמירה</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Left Drawer: Add Guideline -->
+    <div class="drawer-backdrop" id="addGuidelineDrawer" onclick="closeDrawer('addGuidelineDrawer')">
+        <aside class="drawer-panel" onclick="event.stopPropagation()">
+            <div class="drawer-header">
+                <h3>הוספת הנחיה חדשה</h3>
+                <button type="button" class="modal-close-icon" onclick="closeDrawer('addGuidelineDrawer')">✕</button>
+            </div>
+            <div class="drawer-body">
+                <div class="fg">
+                    <label><span>סוג הנחיה<span class="req">*</span></span></label>
+                    <select id="ng_type">
+                        <option value="02 - הנחיית טיפול">02 - הנחיית טיפול</option>
+                        <option value="04 - תיעוד">04 - תיעוד</option>
+                        <option value="01 - דחוף">01 - דחוף</option>
+                    </select>
+                </div>
+                <div class="fg">
+                    <label><span>גורם מנחה<span class="req">*</span></span></label>
+                    <input type="text" id="ng_source" placeholder="לדוגמה: ר׳ תא הצבות נשים" />
+                </div>
+                <div class="fg">
+                    <label><span>סיבה<span class="req">*</span></span></label>
+                    <input type="text" id="ng_reason" placeholder="לדוגמה: 07 כללי" />
+                </div>
+                <div class="fg">
+                    <label>תאריך</label>
+                    <input type="text" id="ng_date" value="30.12.2026" />
+                </div>
+                <div class="fg">
+                    <label>הערה 1</label>
+                    <textarea id="ng_note" rows="4" placeholder="הזן הערה..."></textarea>
+                </div>
+            </div>
+            <div class="drawer-footer">
+                <button type="button" class="btn-soft" onclick="closeDrawer('addGuidelineDrawer')">ביטול</button>
+                <button type="button" class="btn-blue" onclick="saveNewGuideline()">שמירת הנחיה</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Left Drawer: Indications -->
+    <div class="drawer-backdrop" id="indicationsDrawer" onclick="closeDrawer('indicationsDrawer')">
+        <aside class="drawer-panel wide" onclick="event.stopPropagation()">
+            <div class="drawer-header">
+                <h3 id="indDrawerTitle">אינדיקציות</h3>
+                <button type="button" class="modal-close-icon" onclick="closeDrawer('indicationsDrawer')">✕</button>
+            </div>
+            <div class="drawer-body">
+                <div class="inner-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>מספר אינדיקציה</th>
+                                <th>שם אינדיקציה</th>
+                                <th>תאריך התחלה</th>
+                                <th>תאריך סיום</th>
+                                <th>סטטוס</th>
+                            </tr>
+                        </thead>
+                        <tbody id="indicationsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="drawer-footer">
+                <span></span>
+                <button type="button" class="btn-blue" onclick="closeDrawer('indicationsDrawer')">סגור</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Left Drawer: Guidelines -->
+    <div class="drawer-backdrop" id="guidelinesDrawer" onclick="closeDrawer('guidelinesDrawer')">
+        <aside class="drawer-panel wide" onclick="event.stopPropagation()">
+            <div class="drawer-header">
+                <h3>הנחיות קצין מיון</h3>
+                <button type="button" class="modal-close-icon" onclick="closeDrawer('guidelinesDrawer')">✕</button>
+            </div>
+            <div class="drawer-body">
+                <div class="inner-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>תאריך התחלה</th>
+                                <th>סוג הנחיה</th>
+                                <th>גורם מנחה</th>
+                                <th>סיבה</th>
+                                <th>הערה</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guidelinesTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="drawer-footer">
+                <span></span>
+                <button type="button" class="btn-blue" onclick="closeDrawer('guidelinesDrawer')">סגור</button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Left Drawer: Additional Matches -->
+    <div class="drawer-backdrop" id="fitDrawer" onclick="closeDrawer('fitDrawer')">
+        <aside class="drawer-panel" onclick="event.stopPropagation()">
+            <div class="drawer-header">
+                <h3>הרצת התאמות יעד נוספות</h3>
+                <button type="button" class="modal-close-icon" onclick="closeDrawer('fitDrawer')">✕</button>
+            </div>
+            <div class="drawer-tabs">
+                <button type="button" class="drawer-tab active" id="tabTargets"
+                    onclick="switchFitTab('targets')">יעדים</button>
+                <button type="button" class="drawer-tab" id="tabProfs" onclick="switchFitTab('profs')">מקצועות</button>
+            </div>
+            <div class="drawer-body">
+                <div>
+                    <div class="fit-section-label">חיפוש</div>
+                    <p style="font-size:11.5px; color:var(--text-muted); margin-bottom:6px;">ניתן להזין שם או קוד כדי
+                        להוסיף פריט לרשימה</p>
+                    <input type="text" id="fitSearchInput" class="top-search" style="width:100%; border-radius:10px;"
+                        placeholder="חיפוש לפי שם או קוד..." oninput="renderFitList()" />
+                </div>
+
+                <div>
+                    <div class="fit-section-label">פריטים שנבחרו (<span id="fitSelectedCount">2</span>)</div>
+                    <div class="selected-chips" id="fitSelectedChips"></div>
+                </div>
+
+                <div class="inner-table-wrap" id="fitListWrap"></div>
+            </div>
+            <div class="drawer-footer">
+                <button type="button" class="btn-soft" id="fitBackBtn" style="display:none;"
+                    onclick="fitShowResults=false; renderFitList();">חזרה לבחירה</button>
+                <div style="display:flex; gap:8px; margin-right:auto;">
+                    <button type="button" class="btn-blue" id="fitActionBtn" onclick="runFitMatching()">הרץ
+                        התאמה</button>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-bar" id="toastBar">
+        <span id="toastText">הפעולה בוצעה בהצלחה</span>
+    </div>
+
+    <script>
+        let isEditMode = false;
+        let activeSoldierIdx = 0;
+        let activePlacementIdx = 0;
+
+        /* Stay Reasons Data & Multi-select Searchable Dropdown */
+        const STAY_REASONS = [
+            { code: '01', name: 'המתנה לבדיקת רופא / ועדה רפואית' },
+            { code: '02', name: 'המתנה לראיון ת״ש / מש״קית ת״ש' },
+            { code: '03', name: 'המתנה לאישור תקן מול סמכות' },
+            { code: '04', name: 'בירור אינדיקציות ונתוני איכות' },
+            { code: '05', name: 'השלמת שאלון / מסמכים רפואיים' },
+            { code: '06', name: 'המתנה לשיבוץ מחדש מול תא הצבות' },
+            { code: '07', name: 'בדיקת זכאות להקלות שירות' },
+            { code: '08', name: 'עיכוב קליטת ציוד / אפסנאות' }
+        ];
+        let staySelected = new Set();
+
+        function toggleStayDropdown(e) {
+            e.stopPropagation();
+            const dd = document.getElementById('stayMsDropdown');
+            dd.classList.toggle('open');
+            if (dd.classList.contains('open')) {
+                document.getElementById('stayDropdownSearch').focus();
+                renderStayOptions();
+            }
+        }
+
+        function toggleStayReason(code) {
+            if (staySelected.has(code)) staySelected.delete(code);
+            else staySelected.add(code);
+            renderStayOptions();
+            renderStaySummary();
+        }
+
+        function renderStayOptions() {
+            const q = document.getElementById('stayDropdownSearch').value.trim().toLowerCase();
+            const filtered = STAY_REASONS.filter(r => r.name.toLowerCase().includes(q) || r.code.includes(q));
+            const container = document.getElementById('stayReasonsOptions');
+            if (filtered.length === 0) {
+                container.innerHTML = `<div style="padding:12px; text-align:center; font-size:12px; color:var(--text-muted);">לא נמצאו סיבות תואמות</div>`;
+                return;
+            }
+            container.innerHTML = filtered.map(r => `
+                <div class="ms-row" onclick="toggleStayReason('${r.code}')">
+                    <input type="checkbox" ${staySelected.has(r.code) ? 'checked' : ''} onclick="event.stopPropagation(); toggleStayReason('${r.code}');" />
+                    <span class="ms-code">${r.code}</span>
+                    <span class="ms-name">${r.name}</span>
+                </div>`).join('');
+        }
+
+        function renderStaySummary() {
+            const chipsEl = document.getElementById('staySelectedChips');
+            if (staySelected.size === 0) {
+                chipsEl.innerHTML = '';
+            } else {
+                chipsEl.innerHTML = Array.from(staySelected).map(code => {
+                    const r = STAY_REASONS.find(x => x.code === code);
+                    return `<span class="chip">${r.code} - ${r.name}<button type="button" onclick="toggleStayReason('${code}')">×</button></span>`;
+                }).join('');
+            }
+        }
+
+        function openStayModal() {
+            staySelected.clear();
+            document.getElementById('stayDropdownSearch').value = '';
+            document.getElementById('stayMsDropdown').classList.remove('open');
+            renderStayOptions();
+            renderStaySummary();
+            document.getElementById('stayReasonsModal').classList.add('open');
+        }
+
+        function closeStayModal() {
+            document.getElementById('stayMsDropdown').classList.remove('open');
+            document.getElementById('stayReasonsModal').classList.remove('open');
+        }
+
+        function saveStayReasonsToDB() {
+            if (staySelected.size === 0) {
+                showToast('יש לבחור לפחות סיבת שהייה אחת');
+                return;
+            }
+            const names = Array.from(staySelected).map(code => {
+                const r = STAY_REASONS.find(x => x.code === code);
+                return `${r.code} - ${r.name}`;
+            }).join(', ');
+            closeStayModal();
+            showToast(`נשמר ל-DB: ${names}`);
+        }
+
+        function appendStayReasonsToNotes() {
+            if (staySelected.size === 0) {
+                showToast('יש לבחור לפחות סיבת שהייה אחת');
+                return;
+            }
+            const textToAppend = 'סיבות שהייה: ' + Array.from(staySelected).map(code => {
+                const r = STAY_REASONS.find(x => x.code === code);
+                return `${r.code} - ${r.name}`;
+            }).join('; ');
+
+            const notesEl = document.getElementById('p_notes');
+            const current = notesEl.value.trim();
+            const updated = current ? `${current}\n${textToAppend}` : textToAppend;
+            notesEl.value = updated;
+            SOLDIERS[activeSoldierIdx].placements[activePlacementIdx].notes = updated;
+            onNotesInput();
+            closeStayModal();
+            showToast('סיבות השהייה שורשרו למלל הראיון');
+        }
+
+        function onNotesInput() {
+            const val = document.getElementById('p_notes').value;
+            SOLDIERS[activeSoldierIdx].placements[activePlacementIdx].notes = val;
+            document.getElementById('p_notes_count').textContent = `${val.length} / 6000`;
+        }
+
+        const TARGET_MAP = {
+            '888 - תוכניתן קד״צ': { prof: '1800 - תוכניתן', station: '104', fit: 'ok', tip: '' },
+            '280575 - מש״ק ג״ל': { prof: '1361 - רכז/ת ג״ל', station: '201', fit: 'warn', tip: 'חריגת ציוני מא״ה קלה (נדרש 4 בהדרכה)' },
+            '102 - כל״צ בנות': { prof: '1001 - עובד/ת כללי/ת', station: '305', fit: 'ok', tip: '' },
+            '280576 - מש״ק מערכות משא״ן': { prof: '1402 - אלקטרונאי כללי', station: '412', fit: 'bad', tip: 'אי התאמה: פרופיל 45 (מינימום למקצוע - 64)' },
+            '410 - לוחם גולני': { prof: '0401 - לוחם חי״ר', station: '510', fit: 'ok', tip: '' },
+            '772 - חובשת קרבית': { prof: '0820 - חובש/ת', station: '220', fit: 'ok', tip: '' }
+        };
+
+        const OPTIONS = {
+            type: ['01 - כל״צ', '02 - קורסים', '03 - שיבוצי נשים', '04 - לחימה'],
+            auth: ['100 - תקשוב', '161 - אכ״א', '0953 - סדיר/נגד', '0210 - מז״י'],
+            season: ['-', 'חורף 24', 'קיץ 24', 'אוג׳ 24', 'חורף 25', 'מרץ 26'],
+            level: ['-', 'רמה 1', 'רמה 2', 'רמה 3'],
+            pred: ['-', '1 - מרוצה', '1 - מרוצה מהשיבוץ', '1 - מרוצה מהשיבוץ ות...'],
+            reason: ['01 - מיון ראשוני', '04 - בקשת מלש״ב', '08 - ראיון ק. מיון סלק...', '12 - שיבוץ מחדש']
+        };
+
+        const SOLDIERS = [
+            {
+                name: 'אלה דלל', rank: 'סמ״ר', ma: '9209563', tz: '214848376',
+                kpis: [['יחידת קליטה', '1800', 'יח׳ שחר 1800'], ['יחידת הצבה', '1800', 'יח׳ שחר 1800'], ['סמכות', '0953', 'קצין בסדיר/נגד'], ['מין', 'נקבה', ''], ['מדרג', '98', ''], ['דת', 'יהודי', ''], ['טווח מועמד', '16', 'בוגר קד״צ'], ['מסלול', '9999', ''], ['תאריך גיוס', '07.11.2023', ''], ['תאריך שחרור', '06.07.2026', '']],
+                personal: [['תאריך לידה', '28.09.2004 (22.2)'], ['מעמד', 'רווק'], ['יישוב', 'רמת השרון'], ['רובאי', '02'], ['ארץ לידה', 'ישראל'], ['אב/אם', 'ציון (ז״ל) / ליסה'], ['טלפון', '054-9491822'], ['סו״ש', 'קבע']],
+                service: [['סטטוס', 'שירות סדיר / קבע'], ['מסלול', 'בוגרת קד״צ (16)']],
+                indications: [
+                    { title: 'לילות לינה 7', sub: 'סיבה: רפואי', cls: 'status-purple' },
+                    { title: 'סעיף ליקוי נפשי', sub: 'מאושר', cls: 'status-green' },
+                    { title: 'PB - תמ״ר לגיוסים מיוחדים', sub: 'מאושר · 03.03.2023', cls: 'status-green' },
+                    { title: 'מאותרת 555', sub: 'מאושר', cls: 'status-green' }
+                ],
+                indTable: [
+                    ['01', 'לילות לינה 7', '03.06.2024', '31.12.9999', 'מאושר | רפואי', 'sp-green'],
+                    ['30', 'חוסר שיתוף פעולה', '02.06.2024', '31.12.9999', 'בתהליך', 'sp-yellow'],
+                    ['28', 'רישום פלילי', '13.12.2023', '31.12.9999', 'מאושר', 'sp-green']
+                ],
+                quality: [['פרופיל', '45'], ['מדד תכנוני', '1'], ['קה״ס', '-'], ['עברית', '8'], ['דפ״ר', '90'], ['קב״א', '56'], ['ציון קרבי', '-'], ['שנו״ל', '12'], ['ציון תובעני', '-'], ['סמ״ט', '3'], ['צמ״א', '29'], ['כלים', '118']],
+                opinion: 'לא נמצאו נתונים עבור חוות דעת מאבחנת.',
+                maa: [['הדרכה', '3'], ['עיבוד מידע', '5'], ['מנהל וארגון', '4'], ['פיקוד', '3'], ['התנהגות מסגרתית', '3'], ['טכני - הפעלה', '5'], ['טיפול באדם', '4'], ['השקעה והתמדה', '3'], ['תפיסה מרחבית', '-'], ['עבודת צוות', '3'], ['קשב מתמשך', '5'], ['קשב סלקטיבי', '3'], ['בגרות ובשלות', '3']],
+                guidelines: [
+                    { type: '02 - הנחיית טיפול', date: '28.09.2023', source: 'ר׳ תא הצבות נשים', reason: '16 חתמה 16א׳ במעמד המלש״ב', note: 'חתמה 16א׳ במעמד המלש״ב' },
+                    { type: '04 - תיעוד', date: '10.11.2022', source: 'רת״ח סיירות', reason: '07 כללי', note: 'סימנה בסקר התעניינות ליום שדה' }
+                ],
+                messages: ['לחיילת יש סעיף ליקוי נפשי', 'קוד הציוד של החיילת לא תואם ליעד', 'צ.א. לחייל - 32 - צ. אישי לחיילת - כל״צ יבשה'],
+                placements: [
+                    { date: '12.01.2024', time: '09:14:22', type: '01 - כל״צ', prof: '1001 - עובד/ת כללי/ת', target: '102 - כל״צ בנות', auth: '100 - תקשוב', season: 'חורף 24', station: '305', level: '-', pred: '-', reason: '01 - מיון ראשוני', interviewer: '5911002', interviewerName: 'נועם לוי', status: 'מאושר', notes: 'שיבוץ ראשוני טרום קורס.' },
+                    { date: '03.09.2024', time: '14:20:41', type: '03 - שיבוצי נשים', prof: '1402 - אלקטרונאי כללי', target: '280576 - מש״ק מערכות משא״ן', auth: '100 - תקשוב', season: 'אוג׳ 24', station: '412', level: 'רמה 1', pred: '1 - מרוצה', reason: '08 - ראיון ק. מיון סלק...', interviewer: 'S9194932', interviewerName: 'אורי רם', status: 'ממתין', notes: 'ממתין לאישור תקן סופי מול אגף התקשוב.' },
+                    { date: '14.11.2026', time: '20:47:37', type: '03 - שיבוצי נשים', prof: '1800 - תוכניתן', target: '888 - תוכניתן קד״צ', auth: '100 - תקשוב', season: '-', station: '104', level: '-', pred: '1 - מרוצה מהשיבוץ ות...', reason: '08 - ראיון ק. מיון סלק...', interviewer: 'S9194932', interviewerName: 'אורי רם', status: 'מאושר', notes: 'האם ישנן בעיות מיוחדות בגינן תרצה לראות קצין מיון? לא' }
+                ],
+                profileNum: '45',
+                defects1: [['סעיף ליקוי 1', '8995'], ['סעיף ליקוי 2', '4825'], ['סעיף ליקוי 3', '8814'], ['סעיף ליקוי 4', '38723'], ['סעיף ליקוי 5', '68921'], ['סעיף ליקוי 6', '68911'], ['סעיף ליקוי 7', '417711'], ['סעיף ליקוי 8', '417711'], ['סעיף ליקוי 9', '417711']],
+                defects2: [['סעיף ליקוי 10', '8995'], ['סעיף ליקוי 11', '4825'], ['סעיף ליקוי 12', '8814'], ['סעיף ליקוי 13', '38723'], ['סעיף ליקוי 14', '68921'], ['סעיף ליקוי 15', '68911'], ['סעיף ליקוי 16', '417711'], ['סעיף ליקוי 17', '417711'], ['סעיף ליקוי 18', '417711']],
+                balamasCount: '03',
+                balamasDate: '12/10/22',
+                stationsRows: [['104', 'בסמ״ח', 'קליטת קורס', 'בוצע'], ['118', 'יח׳ שחר', 'ראיון שיבוץ', 'פעיל']],
+                placementsTabRows: [['14.11.2026', '888 - תוכניתן קד״צ', '1800 - תוכניתן', 'מאושר'], ['03.09.2024', '280576 - מש״ק משא״ן', '1402 - אלקטרונאי', 'ממתין']]
+            },
+            {
+                name: 'עידו כהן', rank: 'רב״ט', ma: '8441209', tz: '318940112',
+                kpis: [['יחידת קליטה', '0210', 'מז״י'], ['יחידת הצבה', '0115', 'חטיבת גולני'], ['סמכות', '0210', 'זרוע היבשה'], ['מין', 'זכר', ''], ['מדרג', '92', ''], ['דת', 'יהודי', ''], ['טווח מועמד', '01', 'לוחם'], ['מסלול', '1200', ''], ['תאריך גיוס', '18.03.2025', ''], ['תאריך שחרור', '17.11.2027', '']],
+                personal: [['תאריך לידה', '12.04.2006 (20.7)'], ['מעמד', 'רווק'], ['יישוב', 'חיפה'], ['רובאי', '07'], ['ארץ לידה', 'ישראל'], ['אב/אם', 'משה / דנה'], ['טלפון', '052-8813490'], ['סו״ש', 'חובה']],
+                service: [['סטטוס', 'שירות חובה'], ['מסלול', 'לחימה חי״ר (01)']],
+                indications: [
+                    { title: 'מאושר לחימה', sub: 'מאושר', cls: 'status-green' },
+                    { title: 'כשרות רפואית מלאה', sub: 'מאושר · 10.01.2025', cls: 'status-green' }
+                ],
+                indTable: [
+                    ['05', 'מאושר לחימה', '10.01.2025', '31.12.9999', 'מאושר', 'sp-green'],
+                    ['12', 'כשרות רפואית מלאה', '10.01.2025', '31.12.9999', 'מאושר', 'sp-green']
+                ],
+                quality: [['פרופיל', '97'], ['מדד תכנוני', '3'], ['קה״ס', '-'], ['עברית', '9'], ['דפ״ר', '70'], ['קב״א', '54'], ['ציון קרבי', '88'], ['שנו״ל', '12'], ['ציון תובעני', '8'], ['סמ״ט', '4'], ['צמ״א', '18'], ['כלים', '94']],
+                opinion: 'מוטיבציה גבוהה מאוד לשירות קרבי משמעותי, מראה בשלות ועבודת צוות מצוינת.',
+                maa: [['הדרכה', '4'], ['עיבוד מידע', '3'], ['מנהל וארגון', '3'], ['פיקוד', '5'], ['התנהגות מסגרתית', '5'], ['טכני - הפעלה', '4'], ['טיפול באדם', '3'], ['השקעה והתמדה', '5'], ['תפיסה מרחבית', '4'], ['עבודת צוות', '5'], ['קשב מתמשך', '4'], ['קשב סלקטיבי', '4'], ['בגרות ובשלות', '5']],
+                guidelines: [
+                    { type: '01 - דחוף', date: '05.03.2025', source: 'רמ״ד לחימה', reason: '04 בקשת מלש״ב', note: 'מעדיף שיבוץ בגדוד 12' }
+                ],
+                messages: ['זכאי לחופשת מיוחדת בתיאום מראש', 'הציוד האישי תקין ותואם ליעד'],
+                placements: [
+                    { date: '18.03.2025', time: '10:15:00', type: '04 - לחימה', prof: '0401 - לוחם חי״ר', target: '410 - לוחם גולני', auth: '0210 - מז״י', season: 'מרץ 26', station: '510', level: 'רמה 2', pred: '1 - מרוצה מהשיבוץ', reason: '04 - בקשת מלש״ב', interviewer: '5812031', interviewerName: 'דניאל כהן', status: 'מאושר', notes: 'המלש״ב הביע רצון עז לשרת בגולני.' }
+                ],
+                profileNum: '97',
+                defects1: [['ללא סעיפים פעילים', '-']],
+                defects2: [],
+                balamasCount: '01',
+                balamasDate: '01/02/25',
+                stationsRows: [['510', 'בא״ח גולני', 'קליטת טירונים', 'בוצע'], ['204', 'תל השומר', 'בדיקת ציוד', 'בוצע']],
+                placementsTabRows: [['18.03.2025', '410 - לוחם גולני', '0401 - לוחם חי״ר', 'מאושר']]
+            },
+            {
+                name: 'נועה לוי', rank: 'סמל', ma: '8910345', tz: '322109458',
+                kpis: [['יחידת קליטה', '0310', 'חר״פ'], ['יחידת הצבה', '0312', 'בי״ח צבאי 10'], ['סמכות', '161', 'אכ״א'], ['מין', 'נקבה', ''], ['מדרג', '89', ''], ['דת', 'יהודי', ''], ['טווח מועמד', '08', 'רפואה'], ['מסלול', '4500', ''], ['תאריך גיוס', '22.08.2024', ''], ['תאריך שחרור', '21.08.2026', '']],
+                personal: [['תאריך לידה', '03.01.2006 (20.9)'], ['מעמד', 'רווק'], ['יישוב', 'תל אביב'], ['רובאי', '03'], ['ארץ לידה', 'ישראל'], ['אב/אם', 'רונן / מיכל'], ['טלפון', '050-6621940'], ['סו״ש', 'חובה']],
+                service: [['סטטוס', 'שירות חובה'], ['מסלול', 'חובשת קרבית (08)']],
+                indications: [
+                    { title: 'הכשרת חובשים', sub: 'מאושר', cls: 'status-green' },
+                    { title: 'פטור לינה בבסיס', sub: 'בתהליך', cls: 'status-purple' }
+                ],
+                indTable: [
+                    ['18', 'הכשרת חובשים', '12.09.2024', '31.12.9999', 'מאושר', 'sp-green'],
+                    ['22', 'פטור לינה בבסיס', '01.11.2026', '31.12.2026', 'בתהליך', 'sp-yellow']
+                ],
+                quality: [['פרופיל', '82'], ['מדד תכנוני', '2'], ['קה״ס', '40'], ['עברית', '9'], ['דפ״ר', '80'], ['קב״א', '55'], ['ציון קרבי', '72'], ['שנו״ל', '12'], ['ציון תובעני', '6'], ['סמ״ט', '3'], ['צמ״א', '22'], ['כלים', '104']],
+                opinion: 'רגישה לאנשים, בעלת כושר עמידה גבוה תחת לחץ ורצון לתרום בתחום הרפואה.',
+                maa: [['הדרכה', '4'], ['עיבוד מידע', '4'], ['מנהל וארגון', '4'], ['פיקוד', '3'], ['התנהגות מסגרתית', '4'], ['טכני - הפעלה', '3'], ['טיפול באדם', '5'], ['השקעה והתמדה', '4'], ['תפיסה מרחבית', '3'], ['עבודת צוות', '5'], ['קשב מתמשך', '4'], ['קשב סלקטיבי', '5'], ['בגרות ובשלות', '4']],
+                guidelines: [
+                    { type: '02 - הנחיית טיפול', date: '14.10.2026', source: 'רמ״ד ת״ש', reason: '07 כללי', note: 'לבחון שיבוץ קרוב לבית' }
+                ],
+                messages: ['לשים לב לבקשת ת״ש פעילה', 'בוגר קורס חובשים בהצטיינות'],
+                placements: [
+                    { date: '22.08.2024', time: '08:30:12', type: '02 - קורסים', prof: '0820 - חובש/ת', target: '772 - חובשת קרבית', auth: '161 - אכ״א', season: 'אוג׳ 24', station: '220', level: 'רמה 1', pred: '1 - מרוצה', reason: '01 - מיון ראשוני', interviewer: '5911002', interviewerName: 'נועם לוי', status: 'מאושר', notes: 'סיימה קורס חובשים בהצלחה.' },
+                    { date: '01.12.2026', time: '12:45:10', type: '03 - שיבוצי נשים', prof: '1361 - רכז/ת ג״ל', target: '280575 - מש״ק ג״ל', auth: '161 - אכ״א', season: 'חורף 25', station: '201', level: '-', pred: '-', reason: '12 - שיבוץ מחדש', interviewer: 'S9194932', interviewerName: 'אורי רם', status: 'ממתין', notes: 'נבחן מעבר לתפקיד עורפי לבקשת החיילת.' }
+                ],
+                profileNum: '82',
+                defects1: [['סעיף ליקוי 1', '61204'], ['סעיף ליקוי 2', '4801']],
+                defects2: [],
+                balamasCount: '02',
+                balamasDate: '19/08/24',
+                stationsRows: [['220', 'בה״ד 10', 'קורס חובשים', 'בוצע'], ['201', 'בי״ח 10', 'השמה פעילה', 'פעיל']],
+                placementsTabRows: [['01.12.2026', '280575 - מש״ק ג״ל', '1361 - רכז/ת ג״ל', 'ממתין'], ['22.08.2024', '772 - חובשת קרבית', '0820 - חובש/ת', 'מאושר']]
+            }
+        ];
+
+        function populateSelects() {
+            const fill = (id, arr) => {
+                document.getElementById(id).innerHTML = arr.map(v => `<option value="${v}">${v}</option>`).join('');
+            };
+            fill('p_target', Object.keys(TARGET_MAP));
+            fill('p_prof', Object.values(TARGET_MAP).map(x => x.prof));
+            Object.entries(OPTIONS).forEach(([k, arr]) => fill(`p_${k}`, arr));
+        }
+
+        function onSoldierSearch() {
+            const q = document.getElementById('globalSoldierSearch').value.trim().toLowerCase();
+            const dd = document.getElementById('searchResultsDropdown');
+            const matches = SOLDIERS.map((s, idx) => ({ ...s, idx })).filter(s =>
+                !q || s.name.toLowerCase().includes(q) || s.ma.includes(q) || s.tz.includes(q)
+            );
+            if (matches.length === 0) {
+                dd.innerHTML = `<div class="search-res-item" style="color:var(--text-muted); cursor:default;">לא נמצאו תוצאות</div>`;
+            } else {
+                dd.innerHTML = matches.map(m => `
+                    <div class="search-res-item" onclick="selectSoldier(${m.idx}); document.getElementById('searchResultsDropdown').classList.remove('open'); document.getElementById('globalSoldierSearch').value='';">
+                        <strong>${m.name} (${m.rank})</strong>
+                        <span>מ.א ${m.ma}</span>
+                    </div>`).join('');
+            }
+            dd.classList.add('open');
+        }
+
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.search-box')) {
+                document.getElementById('searchResultsDropdown').classList.remove('open');
+            }
+            if (!e.target.closest('#stayMsDropdown')) {
+                document.getElementById('stayMsDropdown').classList.remove('open');
+            }
+            closeLinksDropdown();
+        });
+
+        function selectSoldier(idx) {
+            activeSoldierIdx = idx;
+            activePlacementIdx = SOLDIERS[idx].placements.length - 1;
+            renderSoldier();
+            showToast(`נטען כרטיס חייל: ${SOLDIERS[idx].name}`);
+        }
+
+        function renderSoldier() {
+            const s = SOLDIERS[activeSoldierIdx];
+
+            document.getElementById('h_name').innerHTML = `${s.name} <small>(${s.rank})</small>`;
+            document.getElementById('h_ma').innerHTML = `מ.א &nbsp;${s.ma}`;
+            document.getElementById('h_tz').innerHTML = `ת.ז &nbsp;${s.tz}`;
+            document.getElementById('h_kpis').innerHTML = s.kpis.map(k =>
+                `<div class="kpi-box"><div class="kpi-lbl">${k[0]}</div><div class="kpi-val">${k[1]}${k[2] ? `<small>${k[2]}</small>` : ''}</div></div>`
+            ).join('');
+            document.getElementById('h_personal').innerHTML = s.personal.map(p =>
+                `<div><div class="f-lbl">${p[0]}</div><div class="f-val">${p[1]}</div></div>`
+            ).join('');
+            document.getElementById('h_service').innerHTML = s.service.map(p =>
+                `<div><div class="f-lbl">${p[0]}</div><div class="f-val">${p[1]}</div></div>`
+            ).join('');
+            document.getElementById('h_indications').innerHTML = s.indications.map(i =>
+                `<div class="ind-card"><div class="ind-card-top">${i.title}</div><div class="ind-card-bottom ${i.cls}">${i.sub}</div></div>`
+            ).join('');
+            document.getElementById('indDrawerTitle').textContent = `אינדיקציות (${s.indTable.length})`;
+            document.getElementById('indicationsTableBody').innerHTML = s.indTable.map(r =>
+                `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><span class="status-pill ${r[5]}">${r[4]}</span></td></tr>`
+            ).join('');
+            document.getElementById('h_quality').innerHTML = s.quality.map(q =>
+                `<div><div class="f-lbl">${q[0]}</div><div class="f-val">${q[1]}</div></div>`
+            ).join('');
+            document.getElementById('h_opinion').textContent = s.opinion;
+            document.getElementById('h_maa').innerHTML = s.maa.map(m =>
+                `<div class="maa-cell"><span>${m[0]}</span><strong>${m[1]}</strong></div>`
+            ).join('');
+
+            renderGuidelinesAndMessages();
+            renderPlacement();
+            buildTabsForSoldier(s);
+            renderTabs();
+        }
+
+        function renderGuidelinesAndMessages() {
+            const s = SOLDIERS[activeSoldierIdx];
+            document.getElementById('guidelinesCardsRow').innerHTML = s.guidelines.slice(0, 2).map(g => `
+                <div class="notice-rect">
+                    <div class="notice-rect-head">
+                        <span>${g.type}</span>
+                        <span class="notice-rect-date">${g.date}</span>
+                    </div>
+                    <div class="notice-meta-line"><span class="notice-meta-lbl">גורם מנחה</span><span>${g.source}</span></div>
+                    <div class="notice-meta-line"><span class="notice-meta-lbl">סיבה</span><span>${g.reason}</span></div>
+                    <div class="notice-meta-line"><span class="notice-meta-lbl">הערה 1</span><span>${g.note}</span></div>
+                </div>`).join('');
+            document.getElementById('guidelinesTableBody').innerHTML = s.guidelines.map(g =>
+                `<tr><td>${g.date}</td><td>${g.type}</td><td>${g.source}</td><td>${g.reason}</td><td>${g.note}</td></tr>`
+            ).join('');
+            document.getElementById('messagesGrid').innerHTML = s.messages.map(m => `<div class="notice-rect">${m}</div>`).join('');
+        }
+
+        function updateFitIndicator(targetVal) {
+            const info = TARGET_MAP[targetVal] || { fit: 'ok', tip: '' };
+            const el = document.getElementById('p_fit_indicator');
+            if (info.fit === 'ok') {
+                el.innerHTML = `<span class="fit-text-only ok">✔ מתאים</span>`;
+            } else if (info.fit === 'warn') {
+                el.innerHTML = `<span class="fit-text-only warn" data-tip="${info.tip}">▲ אי התאמה</span>`;
+            } else {
+                el.innerHTML = `<span class="fit-text-only bad" data-tip="${info.tip}">✖ אי התאמה</span>`;
+            }
+        }
+
+        function onTargetChange() {
+            const t = document.getElementById('p_target').value;
+            const info = TARGET_MAP[t];
+            if (info) {
+                document.getElementById('p_prof').value = info.prof;
+                document.getElementById('p_station').value = info.station;
+            }
+            updateFitIndicator(t);
+        }
+
+        function renderPlacement() {
+            const list = SOLDIERS[activeSoldierIdx].placements;
+            if (activePlacementIdx >= list.length) activePlacementIdx = list.length - 1;
+            const p = list[activePlacementIdx];
+            document.getElementById('p_type').value = p.type;
+            document.getElementById('p_target').value = p.target;
+            document.getElementById('p_prof').value = p.prof;
+            document.getElementById('p_auth').value = p.auth;
+            document.getElementById('p_season').value = p.season;
+            document.getElementById('p_station').value = p.station;
+            document.getElementById('p_level').value = p.level;
+            document.getElementById('p_pred').value = p.pred;
+            document.getElementById('p_reason').value = p.reason;
+            document.getElementById('p_interviewer').value = p.interviewer;
+            document.getElementById('p_interviewer_name').textContent = p.interviewerName;
+            document.getElementById('p_notes').value = p.notes;
+            document.getElementById('p_notes_count').textContent = `${p.notes.length} / 6000`;
+            document.getElementById('p_meta').textContent = `תאריך: ${p.date}  |  שעה: ${p.time}`;
+            document.getElementById('placementCounter').textContent = `רשומה ${activePlacementIdx + 1} מתוך ${list.length}`;
+
+            updateFitIndicator(p.target);
+
+            document.querySelectorAll('input[name="targetStatus"]').forEach(r => {
+                r.checked = r.value === p.status;
+                r.disabled = !isEditMode;
+            });
+
+            document.getElementById('btnPrevPlacement').disabled = activePlacementIdx === 0;
+            document.getElementById('btnNextPlacement').disabled = activePlacementIdx === list.length - 1;
+
+            ['p_type', 'p_target', 'p_auth', 'p_season', 'p_level', 'p_pred', 'p_reason', 'p_interviewer', 'p_notes'].forEach(id => {
+                document.getElementById(id).disabled = !isEditMode;
+            });
+            document.getElementById('p_prof').disabled = true;
+            document.getElementById('p_station').disabled = true;
+            document.getElementById('btnResetPlacement').disabled = !isEditMode;
+            document.getElementById('btnFinishInterview').disabled = !isEditMode;
+
+            document.getElementById('prevPlacementsBody').innerHTML = list.map((row, idx) => `
+                <tr style="cursor:pointer; ${idx === activePlacementIdx ? 'background:var(--primary-light);' : ''}" onclick="activePlacementIdx=${idx}; renderPlacement();">
+                    <td>${row.date}</td>
+                    <td>${row.type}</td>
+                    <td>${row.prof}</td>
+                    <td>${row.target}</td>
+                    <td><span class="status-pill ${row.status === 'מאושר' ? 'sp-green' : row.status === 'ממתין' ? 'sp-yellow' : 'sp-blue'}">${row.status}</span></td>
+                    <td>${row.interviewerName}</td>
+                </tr>`).join('');
+        }
+
+        function stepPlacement(delta) {
+            const list = SOLDIERS[activeSoldierIdx].placements;
+            const next = activePlacementIdx + delta;
+            if (next < 0 || next >= list.length) return;
+            activePlacementIdx = next;
+            renderPlacement();
+        }
+
+        function togglePrevPlacements() {
+            document.getElementById('prevPlacementsPanel').classList.toggle('open');
+        }
+
+        function copyPart(id, mode, label) {
+            const raw = document.getElementById(id).value || '';
+            const parts = raw.split(' - ');
+            const val = mode === 'code' ? (parts[0] || raw) : (parts.slice(1).join(' - ') || raw);
+            if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => { });
+            showToast(`הועתק ${label}: ${val}`);
+        }
+
+        function saveNewGuideline() {
+            const type = document.getElementById('ng_type').value;
+            const source = document.getElementById('ng_source').value.trim();
+            const reason = document.getElementById('ng_reason').value.trim();
+            const date = document.getElementById('ng_date').value.trim() || '30.12.2026';
+            const note = document.getElementById('ng_note').value.trim() || '-';
+            if (!source || !reason) {
+                showToast('יש למלא גורם מנחה וסיבה');
+                return;
+            }
+            SOLDIERS[activeSoldierIdx].guidelines.unshift({ type, date, source, reason, note });
+            renderGuidelinesAndMessages();
+            document.getElementById('ng_source').value = '';
+            document.getElementById('ng_reason').value = '';
+            document.getElementById('ng_note').value = '';
+            closeDrawer('addGuidelineDrawer');
+            showToast('ההנחיה נוספה בהצלחה');
+        }
+
+        /* Soldier Data Accordions */
+        let tabs = [];
+        let dragSrcIdx = null;
+
+        function buildTabsForSoldier(s) {
+            tabs = [
+                {
+                    id: 'forms', title: 'שאלונים', stripe: 'stripe-green',
+                    badgeHtml: `<span>בוצע</span><span style="color:#16A34A; font-size:18px;">✔</span>`,
+                    midHtml: `<span class="acc-mid-update">↺ עדכון</span>`,
+                    open: false, kind: 'table',
+                    headers: ['סוג שאלון', 'תאריך הגשה', 'סטטוס'],
+                    rows: [['שאלון העדפות', '10.12.2026', 'הוגש'], ['שאלון כישורים', '14.10.2026', 'הושלם']]
+                },
+                {
+                    id: 'stations', title: 'תחנות ומשימות', stripe: 'stripe-blue',
+                    badgeHtml: `<span>תחנות</span><span class="badge-big-num blue">0${s.stationsRows.length}</span>`,
+                    midHtml: ``,
+                    open: false, kind: 'table',
+                    headers: ['מס׳ תחנה', 'יחידה / מקום', 'סוג משימה', 'סטטוס'],
+                    rows: s.stationsRows
+                },
+                {
+                    id: 'placements', title: 'שיבוצים', stripe: 'stripe-teal',
+                    badgeHtml: `<span>שיבוצים</span><span class="badge-big-num teal">0${s.placementsTabRows.length}</span>`,
+                    midHtml: ``,
+                    open: false, kind: 'table',
+                    headers: ['תאריך', 'יעד', 'מקצוע', 'סטטוס'],
+                    rows: s.placementsTabRows
+                },
+                {
+                    id: 'profile', title: 'פרופיל', stripe: 'stripe-blue',
+                    badgeHtml: `<span>פרופיל</span><span class="badge-big-num blue">${s.profileNum}</span>`,
+                    midHtml: ``,
+                    open: true, kind: 'profile'
+                },
+                {
+                    id: 'balamas', title: 'סב״ט', stripe: 'stripe-purple',
+                    badgeHtml: `<span>בלמ״ס</span><span class="badge-big-num purple">${s.balamasCount}</span>`,
+                    midHtml: `<span class="acc-mid-update" style="color:#64748B;">תאריך עדכון &nbsp;${s.balamasDate}</span>`,
+                    open: false, kind: 'fields',
+                    fields: [['סיווג ביטחוני', 'שמור'], ['סטטוס תחקיר', 'בתוקף'], ['תאריך עדכון', s.balamasDate], ['הגבלות', 'ללא']]
+                }
+            ];
+        }
+
+        function renderProfileBody(s) {
+            const makeGrid = arr => `<div class="acc-defects-grid-9">${arr.map(d => `<div class="defect-cell"><div class="d-lbl">${d[0]}</div><div class="d-val">${d[1]}</div></div>`).join('')}</div>`;
+            return `
+                <div class="acc-body-stripe">
+                    <div class="acc-subbar">פרופיל</div>
+                    <div class="acc-record-block">
+                        <div class="acc-record-meta">
+                            <span>תאריך מבדק <em>22.11.2021</em></span>
+                            <span>פרופיל <em>${s.profileNum}</em></span>
+                            <span>חודש זמניות <em>חובה</em></span>
+                            <span>מדרג הגנה נפשי <em>חובה</em></span>
+                        </div>
+                        ${makeGrid(s.defects1)}
+                        ${s.defects2.length ? `<div style="height:10px;"></div>${makeGrid(s.defects2)}` : ''}
+                    </div>
+                </div>`;
+        }
+
+        function renderTabs() {
+            const s = SOLDIERS[activeSoldierIdx];
+            const list = document.getElementById('accordionList');
+            list.innerHTML = tabs.map((t, idx) => {
+                let bodyHtml = '';
+                if (t.kind === 'profile') {
+                    bodyHtml = renderProfileBody(s);
+                } else if (t.kind === 'fields') {
+                    bodyHtml = `<div class="acc-fields-grid">${t.fields.map(f => `<div class="acc-field-item"><div class="f-lbl">${f[0]}</div><div class="f-val">${f[1]}</div></div>`).join('')}</div>`;
+                } else {
+                    bodyHtml = `<div class="acc-table-pad"><div class="inner-table-wrap"><table><thead><tr>${t.headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`;
+                }
+                return `
+                    <div class="acc-card ${t.open ? 'open' : ''}" draggable="true"
+                        ondragstart="onDragStart(event, ${idx})"
+                        ondragover="onDragOver(event)"
+                        ondrop="onDrop(event, ${idx})"
+                        ondragend="onDragEnd(event)">
+                        <div class="acc-header" onclick="toggleTab(${idx})">
+                            <div class="acc-right-part">
+                                <span class="drag-handle" title="גרור לשינוי סדר" onclick="event.stopPropagation()">
+                                    <svg class="ico" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>
+                                </span>
+                                <svg class="ico chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                                <span class="acc-title">${t.title}</span>
+                                ${t.midHtml}
+                            </div>
+                            <div class="acc-left-badge ${t.stripe}">${t.badgeHtml}</div>
+                        </div>
+                        <div class="acc-body">${bodyHtml}</div>
+                    </div>`;
+            }).join('');
+        }
+
+        function toggleTab(idx) {
+            tabs[idx].open = !tabs[idx].open;
+            renderTabs();
+        }
+
+        function onDragStart(e, idx) {
+            dragSrcIdx = idx;
+            e.currentTarget.classList.add('dragging');
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        function onDragOver(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+        function onDrop(e, targetIdx) {
+            e.preventDefault();
+            e.currentTarget.classList.remove('drag-over');
+            if (dragSrcIdx === null || dragSrcIdx === targetIdx) return;
+            const moved = tabs.splice(dragSrcIdx, 1)[0];
+            tabs.splice(targetIdx, 0, moved);
+            dragSrcIdx = null;
+            renderTabs();
+            showToast('סדר הלשוניות עודכן');
+        }
+        function onDragEnd() {
+            document.querySelectorAll('.acc-card').forEach(c => c.classList.remove('dragging', 'drag-over'));
+        }
+        function resetTabOrder() {
+            buildTabsForSoldier(SOLDIERS[activeSoldierIdx]);
+            renderTabs();
+            showToast('סדר הלשוניות אופס לברירת המחדל');
+        }
+
+        /* Fit Drawer Logic */
+        let fitTab = 'targets';
+        let fitShowResults = false;
+        const FIT_DATA = {
+            targets: [
+                { code: '280575', name: 'מש״ק ג״ל', ok: true },
+                { code: '280576', name: 'מש״ק מערכות משא״ן', ok: false, reason: 'פרופיל 45 (מינימום למקצוע - 64)' },
+                { code: '280577', name: 'מש״ק ת״ש', ok: true },
+                { code: '280578', name: 'מש״ק אמל״ח', ok: false, reason: 'ציון קרבי נדרש' },
+                { code: '280579', name: 'מש״ק דוברות', ok: true }
+            ],
+            profs: [
+                { code: '1800', name: 'תוכניתן', ok: true },
+                { code: '1361', name: 'רכז ג״ל', ok: true },
+                { code: '1402', name: 'אלקטרונאי כללי', ok: false, reason: 'אי התאמה לעיסוק' },
+                { code: '1001', name: 'עובד כללי', ok: true }
+            ]
+        };
+        let fitSelected = new Set(['280575', '280576']);
+
+        function switchFitTab(tab) {
+            fitTab = tab;
+            fitShowResults = false;
+            document.getElementById('tabTargets').classList.toggle('active', tab === 'targets');
+            document.getElementById('tabProfs').classList.toggle('active', tab === 'profs');
+            renderFitList();
+        }
+        function toggleFitSelection(code) {
+            if (fitSelected.has(code)) fitSelected.delete(code);
+            else fitSelected.add(code);
+            renderFitList();
+        }
+        function runFitMatching() {
+            if (fitShowResults) {
+                closeDrawer('fitDrawer');
+                showToast('התוצאות נשמרו');
+                return;
+            }
+            if (fitSelected.size === 0) return showToast('יש לבחור לפחות פריט אחד');
+            fitShowResults = true;
+            renderFitList();
+        }
+        function assignFitItem(itemCode, itemName) {
+            const matchKey = Object.keys(TARGET_MAP).find(k => k.startsWith(itemCode));
+            if (matchKey) {
+                document.getElementById('p_target').value = matchKey;
+                onTargetChange();
+            }
+            closeDrawer('fitDrawer');
+            showToast(`שובץ בהצלחה: ${itemName}`);
+        }
+        function renderFitList() {
+            const q = document.getElementById('fitSearchInput').value.trim().toLowerCase();
+            const items = FIT_DATA[fitTab];
+            const chips = document.getElementById('fitSelectedChips');
+            const allItems = [...FIT_DATA.targets, ...FIT_DATA.profs];
+            document.getElementById('fitSelectedCount').textContent = fitSelected.size;
+            chips.innerHTML = Array.from(fitSelected).map(code => {
+                const it = allItems.find(x => x.code === code);
+                if (!it) return '';
+                return `<span class="chip">${it.name}<button type="button" onclick="toggleFitSelection('${code}')">×</button></span>`;
+            }).join('');
+
+            const wrap = document.getElementById('fitListWrap');
+            document.getElementById('fitBackBtn').style.display = fitShowResults ? 'inline-flex' : 'none';
+            document.getElementById('fitActionBtn').textContent = fitShowResults ? 'שמור וסגור' : 'הרץ התאמה';
+
+            if (!fitShowResults) {
+                const filtered = items.filter(i => i.name.toLowerCase().includes(q) || i.code.includes(q));
+                wrap.innerHTML = filtered.map(i => `
+                    <div class="fit-row">
+                        <label class="fit-check-lbl">
+                            <input type="checkbox" ${fitSelected.has(i.code) ? 'checked' : ''} onchange="toggleFitSelection('${i.code}')" />
+                            <span>${i.name}</span>
+                        </label>
+                        <span class="fit-code">${i.code}</span>
+                    </div>`).join('');
+            } else {
+                const selectedItems = allItems.filter(i => fitSelected.has(i.code));
+                wrap.innerHTML = selectedItems.map(i => `
+                    <div class="fit-row">
+                        <div style="flex:1; font-weight:700;">${i.name}</div>
+                        <span class="fit-code">${i.code}</span>
+                        <span class="status-pill ${i.ok ? 'sp-green' : 'sp-red'}" ${i.reason ? `data-tip="${i.reason}"` : ''}>${i.ok ? 'מתאים' : 'לא מתאים'}</span>
+                        <button type="button" class="${i.ok ? 'btn-blue' : 'btn-soft'}" style="padding:4px 12px;" ${i.ok ? '' : 'disabled'} onclick="assignFitItem('${i.code}', '${i.name}')">שבץ</button>
+                    </div>`).join('');
+            }
+        }
+
+        function openDrawer(id) {
+            if (id === 'fitDrawer') {
+                fitShowResults = false;
+                renderFitList();
+            }
+            document.getElementById(id).classList.add('open');
+        }
+        function closeDrawer(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+        function toggleLinksDropdown(e) {
+            e.stopPropagation();
+            document.getElementById('linksDropdown').classList.toggle('open');
+        }
+        function closeLinksDropdown() {
+            document.getElementById('linksDropdown').classList.remove('open');
+        }
+
+        function setEditMode(val) {
+            isEditMode = val;
+            document.body.classList.toggle('is-editing', val);
+            document.getElementById('modeSwitch').checked = val;
+            document.getElementById('lblView').classList.toggle('on', !val);
+            document.getElementById('lblEdit').classList.toggle('on', val);
+            renderPlacement();
+            showToast(val ? 'מצב עריכה הופעל' : 'מצב צפייה הופעל');
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.ctrlKey && e.key === 'F1') {
+                e.preventDefault();
+                setEditMode(!isEditMode);
+            }
+        });
+
+        function showToast(msg) {
+            const bar = document.getElementById('toastBar');
+            document.getElementById('toastText').textContent = msg;
+            bar.classList.add('show');
+            setTimeout(() => bar.classList.remove('show'), 2600);
+        }
+
+        populateSelects();
+        activePlacementIdx = SOLDIERS[0].placements.length - 1;
+        renderSoldier();
+    </script>
+</body>
+
+</html>
