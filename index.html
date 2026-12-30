@@ -515,8 +515,7 @@
         }
 
         .col-heading {
-            justify-content: space-between;
-            display: flex;
+            font-size: 11.5px;
             font-weight: 700;
             color: #94A3B8;
             margin-bottom: 5px;
@@ -1452,8 +1451,9 @@
         .modal-card {
             background: #FFFFFF;
             border-radius: 14px;
-            width: 480px;
-            max-width: 95vw;
+            width: 680px;
+            max-width: 96vw;
+            max-height: 90vh;
             box-shadow: 0 20px 50px rgba(15, 23, 42, 0.22);
             display: flex;
             flex-direction: column;
@@ -1508,7 +1508,7 @@
         }
 
         .drawer-body.allow-overflow {
-            overflow: visible;
+            overflow-y: auto;
         }
 
         .drawer-footer {
@@ -1685,6 +1685,78 @@
             font-weight: 600;
             color: var(--text-main);
             flex: 1;
+        }
+
+        /* Per-reason detail cards */
+        .stay-cards-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 4px;
+        }
+
+        .stay-reason-card {
+            background: #F8FAFC;
+            border: 1px solid var(--primary-border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stay-card-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #E2E8F0;
+        }
+
+        .stay-card-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stay-card-code {
+            background: var(--primary-light);
+            color: var(--primary);
+            border: 1px solid var(--primary-border);
+            padding: 1px 7px;
+            border-radius: 6px;
+            font-size: 11.5px;
+            font-weight: 800;
+        }
+
+        .stay-card-remove {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 800;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stay-card-remove:hover {
+            background: #FEE2E2;
+            color: #DC2626;
+        }
+
+        .stay-dt-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px 10px;
         }
 
         .fit-row {
@@ -1879,16 +1951,7 @@
                     <div class="mini-grid-4" id="h_personal"></div>
                 </div>
                 <div class="col-block sep">
-                    <div class="col-heading ">נתוני שירות
-                        <!-- Prominent Header Button for Stay Reasons (always visible) -->
-                        <button type="button" class="btn-soft" onclick="openStayModal()">
-                            <svg class="ico" style="width:13px; height:13px;" viewBox="0 0 24 24">
-                                <path d="M12 5v14M5 12h14" />
-                            </svg>
-                            סיבות שהייה
-                        </button>
-                    </div>
-
+                    <div class="col-heading">נתוני שירות</div>
                     <div class="mini-grid-2" id="h_service"></div>
                 </div>
             </div>
@@ -1984,6 +2047,12 @@
                     <!-- Left side in RTL: Toolbar + 3-column dropdown form + Status -->
                     <div class="placement-left-area">
                         <div class="placement-left-toolbar">
+                            <button type="button" class="btn-stay-trigger" onclick="openStayModal()">
+                                <svg class="ico" style="width:13px; height:13px;" viewBox="0 0 24 24">
+                                    <path d="M12 5v14M5 12h14" />
+                                </svg>
+                                סיבות שהייה
+                            </button>
                             <button type="button" class="subtle-jump-link" onclick="openDrawer('fitDrawer')">הרץ התאמות
                                 נוספות ↻</button>
                         </div>
@@ -2130,7 +2199,7 @@
             </div>
             <div class="drawer-body allow-overflow">
                 <div class="fg">
-                    <label>סיבות שהייה</label>
+                    <label>סיבת שהייה</label>
                     <div class="ms-dropdown" id="stayMsDropdown">
                         <div class="ms-trigger" onclick="toggleStayDropdown(event)">
                             <span class="ms-trigger-text">בחר סיבות שהייה...</span>
@@ -2151,12 +2220,14 @@
                         </div>
                     </div>
                 </div>
-                <div class="selected-chips" id="staySelectedChips"></div>
+
+                <!-- Per-reason detail cards (dates, times, notes) -->
+                <div class="stay-cards-list" id="stayDetailCards"></div>
             </div>
             <div class="drawer-footer">
                 <button type="button" class="btn-soft" onclick="closeStayModal()">ביטול</button>
                 <div style="display:flex; gap:8px;">
-                    <button type="button" class="btn-soft" onclick="appendStayReasonsToNotes()">הוספה לראיון</button>
+                    <button type="button" class="btn-soft" onclick="saveAndAppendStayReasons()">הוספה לראיון</button>
                     <button type="button" class="btn-blue" onclick="saveStayReasonsToDB()">שמירה</button>
                 </div>
             </div>
@@ -2312,7 +2383,7 @@
         let activeSoldierIdx = 0;
         let activePlacementIdx = 0;
 
-        /* Stay Reasons Data & Multi-select Searchable Dropdown */
+        /* Stay Reasons Data & Multi-select Searchable Dropdown with per-reason details */
         const STAY_REASONS = [
             { code: '01', name: 'המתנה לבדיקת רופא / ועדה רפואית' },
             { code: '02', name: 'המתנה לראיון ת״ש / מש״קית ת״ש' },
@@ -2323,7 +2394,30 @@
             { code: '07', name: 'בדיקת זכאות להקלות שירות' },
             { code: '08', name: 'עיכוב קליטת ציוד / אפסנאות' }
         ];
-        let staySelected = new Set();
+
+        // Map: code -> { startDate, startTime, endDate, endTime, note }
+        let stayDetailsMap = new Map();
+
+        function getNowDefaults() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            const startDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const startTime = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            return {
+                startDate,
+                startTime,
+                endDate: '9999-12-31',
+                endTime: '00:00',
+                note: ''
+            };
+        }
+
+        function formatDateIL(isoDate) {
+            if (!isoDate) return '';
+            const parts = isoDate.split('-');
+            if (parts.length !== 3) return isoDate;
+            return `${parts[2]}.${parts[1]}.${parts[0]}`;
+        }
 
         function toggleStayDropdown(e) {
             e.stopPropagation();
@@ -2336,10 +2430,18 @@
         }
 
         function toggleStayReason(code) {
-            if (staySelected.has(code)) staySelected.delete(code);
-            else staySelected.add(code);
+            if (stayDetailsMap.has(code)) {
+                stayDetailsMap.delete(code);
+            } else {
+                stayDetailsMap.set(code, getNowDefaults());
+            }
             renderStayOptions();
-            renderStaySummary();
+            renderStayDetailCards();
+        }
+
+        function updateStayField(code, field, value) {
+            const entry = stayDetailsMap.get(code);
+            if (entry) entry[field] = value;
         }
 
         function renderStayOptions() {
@@ -2352,30 +2454,61 @@
             }
             container.innerHTML = filtered.map(r => `
                 <div class="ms-row" onclick="toggleStayReason('${r.code}')">
-                    <input type="checkbox" ${staySelected.has(r.code) ? 'checked' : ''} onclick="event.stopPropagation(); toggleStayReason('${r.code}');" />
+                    <input type="checkbox" ${stayDetailsMap.has(r.code) ? 'checked' : ''} onclick="event.stopPropagation(); toggleStayReason('${r.code}');" />
                     <span class="ms-code">${r.code}</span>
                     <span class="ms-name">${r.name}</span>
                 </div>`).join('');
         }
 
-        function renderStaySummary() {
-            const chipsEl = document.getElementById('staySelectedChips');
-            if (staySelected.size === 0) {
-                chipsEl.innerHTML = '';
-            } else {
-                chipsEl.innerHTML = Array.from(staySelected).map(code => {
-                    const r = STAY_REASONS.find(x => x.code === code);
-                    return `<span class="chip">${r.code} - ${r.name}<button type="button" onclick="toggleStayReason('${code}')">×</button></span>`;
-                }).join('');
+        function renderStayDetailCards() {
+            const container = document.getElementById('stayDetailCards');
+            if (stayDetailsMap.size === 0) {
+                container.innerHTML = `<div style="padding:18px; text-align:center; font-size:12.5px; color:var(--text-muted); border:1px dashed var(--border); border-radius:10px;">לא נבחרו סיבות שהייה עדיין. בחר סיבה אחת או יותר מהרשימה למעלה כדי להזין תאריכים, שעות והערה.</div>`;
+                return;
             }
+            container.innerHTML = Array.from(stayDetailsMap.entries()).map(([code, d]) => {
+                const r = STAY_REASONS.find(x => x.code === code);
+                return `
+                <div class="stay-reason-card">
+                    <div class="stay-card-head">
+                        <div class="stay-card-title">
+                            <span class="stay-card-code">${r.code}</span>
+                            <span>${r.name}</span>
+                        </div>
+                        <button type="button" class="stay-card-remove" title="הסר סיבה" onclick="toggleStayReason('${code}')">×</button>
+                    </div>
+                    <div class="stay-dt-grid">
+                        <div class="fg">
+                            <label>תאריך התחלה</label>
+                            <input type="date" value="${d.startDate}" onchange="updateStayField('${code}', 'startDate', this.value)" />
+                        </div>
+                        <div class="fg">
+                            <label>שעת התחלה</label>
+                            <input type="time" value="${d.startTime}" onchange="updateStayField('${code}', 'startTime', this.value)" />
+                        </div>
+                        <div class="fg">
+                            <label>תאריך סיום</label>
+                            <input type="date" max="9999-12-31" value="${d.endDate}" onchange="updateStayField('${code}', 'endDate', this.value)" />
+                        </div>
+                        <div class="fg">
+                            <label>שעת סיום</label>
+                            <input type="time" value="${d.endTime}" onchange="updateStayField('${code}', 'endTime', this.value)" />
+                        </div>
+                    </div>
+                    <div class="fg">
+                        <label>הערה</label>
+                        <input type="text" placeholder="הזן הערה לסיבת שהייה זו..." value="${d.note.replace(/"/g, '&quot;')}" oninput="updateStayField('${code}', 'note', this.value)" />
+                    </div>
+                </div>`;
+            }).join('');
         }
 
         function openStayModal() {
-            staySelected.clear();
+            stayDetailsMap.clear();
             document.getElementById('stayDropdownSearch').value = '';
             document.getElementById('stayMsDropdown').classList.remove('open');
             renderStayOptions();
-            renderStaySummary();
+            renderStayDetailCards();
             document.getElementById('stayReasonsModal').classList.add('open');
         }
 
@@ -2384,28 +2517,37 @@
             document.getElementById('stayReasonsModal').classList.remove('open');
         }
 
-        function saveStayReasonsToDB() {
-            if (staySelected.size === 0) {
-                showToast('יש לבחור לפחות סיבת שהייה אחת');
-                return;
-            }
-            const names = Array.from(staySelected).map(code => {
+        function buildStayPayload() {
+            return Array.from(stayDetailsMap.entries()).map(([code, d]) => {
                 const r = STAY_REASONS.find(x => x.code === code);
-                return `${r.code} - ${r.name}`;
-            }).join(', ');
-            closeStayModal();
-            showToast(`נשמר ל-DB: ${names}`);
+                return { code, name: r.name, ...d };
+            });
         }
 
-        function appendStayReasonsToNotes() {
-            if (staySelected.size === 0) {
+        function saveStayReasonsToDB() {
+            if (stayDetailsMap.size === 0) {
                 showToast('יש לבחור לפחות סיבת שהייה אחת');
                 return;
             }
-            const textToAppend = 'סיבות שהייה: ' + Array.from(staySelected).map(code => {
-                const r = STAY_REASONS.find(x => x.code === code);
-                return `${r.code} - ${r.name}`;
-            }).join('; ');
+            const payload = buildStayPayload();
+            console.log('Saved Stay Reasons to DB:', payload);
+            closeStayModal();
+            showToast(`נשמרו ${payload.length} סיבות שהייה ל-DB`);
+        }
+
+        function saveAndAppendStayReasons() {
+            if (stayDetailsMap.size === 0) {
+                showToast('יש לבחור לפחות סיבת שהייה אחת');
+                return;
+            }
+            const payload = buildStayPayload();
+            console.log('Saved Stay Reasons to DB (with append):', payload);
+
+            const lines = payload.map(p => {
+                const notePart = p.note.trim() ? ` | הערה: ${p.note.trim()}` : '';
+                return `${p.code} - ${p.name} (${formatDateIL(p.startDate)} ${p.startTime} עד ${formatDateIL(p.endDate)} ${p.endTime}${notePart})`;
+            });
+            const textToAppend = 'סיבות שהייה:\n' + lines.join('\n');
 
             const notesEl = document.getElementById('p_notes');
             const current = notesEl.value.trim();
@@ -2414,7 +2556,7 @@
             SOLDIERS[activeSoldierIdx].placements[activePlacementIdx].notes = updated;
             onNotesInput();
             closeStayModal();
-            showToast('סיבות השהייה שורשרו למלל הראיון');
+            showToast(`נשמרו ${payload.length} סיבות שהייה ל-DB ושורשרו למלל הראיון`);
         }
 
         function onNotesInput() {
